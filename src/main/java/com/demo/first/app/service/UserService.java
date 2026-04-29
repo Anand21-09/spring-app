@@ -1,0 +1,50 @@
+package com.demo.first.app.service;
+
+import com.demo.first.app.exceptions.UserNotFoundException;
+import com.demo.first.app.model.User;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+
+@Service
+public class UserService {
+    private Map<Integer, User> userDb = new HashMap<>();
+
+    public User createUser(User user) {
+        System.out.println(user.getEmail());
+        userDb.putIfAbsent(user.getId(), user);
+        return user;
+    }
+
+    public User updateUser(User user) {
+        if(!userDb.containsKey(user.getId())){
+             throw new UserNotFoundException("user with ID " + user.getId() + " does not exist");
+        }
+        userDb.put(user.getId(), user);
+        return user;
+    }
+
+    public boolean deleteUser(int id) {
+        if(!userDb.containsKey(id)){
+            throw new UserNotFoundException("user with ID " + id + " does not exist");
+        }
+        userDb.remove(id);
+        return true;
+    }
+
+    public List<User> getAllUsers() {
+        if(userDb.isEmpty()){
+            throw new NullPointerException("No user found");
+        }
+        return new ArrayList<>(userDb.values());
+    }
+
+    public User getById(int id) {
+        return userDb.get(id);
+    }
+
+    public  List<User> searchUsers(String name, String email) {
+
+        return userDb.values().stream().filter(u->u.getName().equalsIgnoreCase(name)).filter(u->u.getEmail().equalsIgnoreCase(email)).toList();
+    }
+}
